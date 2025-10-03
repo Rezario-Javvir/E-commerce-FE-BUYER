@@ -2,10 +2,15 @@ import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import axios from "axios";
 import Cards from "../components/Cards";
+import Navbar from "../components/Navbar";
+
+// BASE URL API
+const BASE_SEARCH_URL = "https://kfbt6z3d-3000.asse.devtunnels.ms/product/search/";
 
 function Search() {
   const [searchParams] = useSearchParams();
-  const searchQuery = searchParams.get("q");
+  const searchQuery = searchParams.get("q"); // Teks pencarian
+  const categoryId = searchParams.get("category_id"); // ID Kategori baru
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -14,28 +19,56 @@ function Search() {
   useEffect(() => {
     const fetchSearchResults = async () => {
       setLoading(true);
-      if (!searchQuery) {
-        setProducts([]);
+      setProducts([]); 
+
+      if (!searchQuery && !categoryId) {
         setLoading(false);
         return;
       }
+
       try {
-        const response = await axios.get(
-          `https://kfbt6z3d-3000.asse.devtunnels.ms/product/search/?q=${searchQuery}`
-        );
-        // ✅ PERBAIKAN: Akses data langsung dari response.data
-        const productsData = response.data; 
+        let params = {};
+
+        // Tambahkan query teks jika ada
+        if (searchQuery) {
+          params.q = searchQuery;
+        }
+        
+        // Tambahkan filter kategori jika ada
+        if (categoryId) {
+          params.category_id = categoryId;
+        }
+
+        // Endpoint: /product/search/?q=query&category_id=id
+        const response = await axios.get(BASE_SEARCH_URL, { params: params });
+    
+        // Asumsi respons produk adalah array atau array di properti 'product'
+        const productsData = response.data.product || response.data;
+        
         setProducts(productsData || []);
         setLoading(false);
       } catch (err) {
         console.error("Error fetching search results:", err);
-        setError("Failed to load search results. Please try again.");
+        setError("Failed to load search results. Please check the search API endpoint logic.");
         setLoading(false);
       }
     };
 
     fetchSearchResults();
-  }, [searchQuery]);
+  }, [searchQuery, categoryId]); 
+
+  // Teks header dinamis
+  const getHeaderText = () => {
+    let text = "Search Results";
+    if (searchQuery && categoryId) {
+        text = `Results for "${searchQuery}" in Category ID ${categoryId}`;
+    } else if (searchQuery) {
+        text = `Results for "${searchQuery}"`;
+    } else if (categoryId) {
+        text = `Products in Category ID ${categoryId}`;
+    }
+    return text;
+  }
 
   if (loading) {
     return (
@@ -54,15 +87,15 @@ function Search() {
   }
 
   return (
-    <div className="pt-20 min-h-screen">
-      <Link to={'/'} className="p-2 bg-blue-400 text-white absolute right-0 top-0">Home</Link>
+    <div className="min-h-screen">
+      <Navbar/> 
       <h1 className="text-2xl font-bold text-center mb-4">
-        Showing results for "{searchQuery}"
+        {getHeaderText()}
       </h1>
       {products.length > 0 ? (
         <Cards products={products} />
       ) : (
-        <div className="text-center text-lg text-gray-500">
+        <div className="text-center text-lg text-gray-500 mt-20">
           No products found.
         </div>
       )}

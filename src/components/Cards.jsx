@@ -14,11 +14,10 @@ function Cards({ products: initialProducts }) {
       return;
     }
 
-    // Jika tidak ada prop, ambil data produk dari API untuk halaman Home
     const fetchAllProducts = async () => {
       try {
         const response = await axios.get(
-          "https://kfbt6z3d-3000.asse.devtunnels.ms/product"
+          "https://kfbt6z3d-3000.asse.devtunnels.ms/product/public"
         );
         const productsData = response.data.product;
         const validProducts = productsData.filter(
@@ -43,7 +42,7 @@ function Cards({ products: initialProducts }) {
     return <div className="text-center py-8 text-red-500">{error}</div>;
 
   return (
-    <div className="flex flex-wrap items-center md:grid md:grid-cols-2 xl:grid-cols-3 gap-4 p-4 justify-center">
+    <div className="flex mt-15 flex-wrap items-center md:grid md:grid-cols-2 xl:grid-cols-3 gap-4 p-4 justify-center">
       {products.length > 0 ? (
         products.map((product) => {
           const productId = product.product_id || product.id;
